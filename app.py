@@ -23,7 +23,10 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
-VERCEL_RUNTIME = os.environ.get("VERCEL") == "1" or bool(os.environ.get("VERCEL_ENV"))
+VERCEL_RUNTIME = (
+    os.environ.get("VERCEL", "").lower() in ("1", "true", "yes")
+    or bool(os.environ.get("VERCEL_ENV"))
+)
 
 
 def runtime_path(env_name, local_default):
