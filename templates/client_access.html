@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client portal access · {{ project.title }} · ScopeGuard</title><script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'DM Sans',sans-serif}.display{font-family:'Manrope',sans-serif}</style>
+</head>
+<body class="min-h-screen bg-[#f7f8f6] text-slate-900">
+  <div class="min-h-screen md:flex">
+    {% set current_section = 'client_access' %}
+    {% include 'partials/sidebar.html' %}
+    <div class="min-w-0 flex-1">
+      <header class="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
+        <button id="sidebar-toggle" type="button" class="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700" aria-label="Open navigation" aria-controls="app-sidebar" aria-expanded="false">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="min-w-0 flex-1"><p class="truncate text-sm font-bold text-slate-900">Client portal access</p><p class="truncate text-[11px] text-slate-500">{{ project.title }}</p></div>
+        <span class="max-w-[42%] truncate text-xs text-slate-500">{{ email }}</span>
+      </header>
+      <main class="mx-auto w-full max-w-4xl px-5 py-8 sm:px-7 lg:px-9">
+        <div class="mb-6"><a href="{{ url_for('dashboard', section='projects') }}#projects" class="text-sm font-bold text-emerald-800 hover:underline">All projects</a></div>
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div><p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-800">CLIENT PORTAL · ACCESS READY</p><h1 class="display mt-2 text-3xl font-extrabold sm:text-4xl">Client portal assigned</h1><p class="mt-2 text-slate-500">Share the sign-in details below with your client.</p></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">READY TO SHARE</span>
+            <a href="{{ url_for('dashboard', new_project=1) }}" class="rounded-xl bg-[#102e2a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-900">＋ New project</a>
+            <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">Sign out</button></form>
+          </div>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div role="alert" class="mt-5 rounded-xl border px-4 py-3 text-sm {{ 'border-red-200 bg-red-50 text-red-700' if category == 'error' else 'border-emerald-200 bg-emerald-50 text-emerald-800' }}">{{ message }}</div>{% endfor %}{% endwith %}
+        <section class="mt-7 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm shadow-slate-900/[.03]">
+          <div class="border-b border-slate-100 bg-[#fbfcfa] px-6 py-5 sm:px-8">
+            <p class="text-xs font-bold uppercase tracking-widest text-slate-400">PROJECT</p>
+            <h2 class="display mt-1 text-xl font-extrabold">{{ project.title }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ project.client_name }}</p>
+          </div>
+          <div class="p-6 sm:p-8">
+            <div class="flex items-start gap-4">
+              <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#eff6e7] text-emerald-900">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 7 5.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <div><p class="text-xs font-bold uppercase tracking-wider text-slate-500">CLIENT SIGN-IN</p><p class="mt-1 text-lg font-bold">{{ project.client_email }}</p><p class="mt-1 text-sm leading-6 text-slate-500">They’ll use the same ScopeGuard login page with this email and the password you assigned.</p></div>
+            </div>
+            <label for="client-login-url" class="mt-7 block text-sm font-bold text-slate-700">Client sign-in link</label>
+            <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+              <input id="client-login-url" readonly value="{{ url_for('login', agency_id=session['user_id'], _external=True) }}" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 outline-none focus:border-emerald-700">
+              <button id="copy-client-login" type="button" class="shrink-0 rounded-xl bg-[#102e2a] px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900">Copy sign-in link</button>
+            </div>
+            <p id="copy-status" class="mt-2 min-h-5 text-xs text-emerald-800" role="status" aria-live="polite"></p>
+            <div class="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row">
+              <a href="{{ url_for('login', agency_id=session['user_id']) }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50">Open client login</a>
+              <a href="{{ url_for('project_workspace', project_id=project.id) }}" class="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50">Open project workspace</a>
+            </div>
+            <p class="mt-6 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-900">For security, the client password is not displayed here. If they need a new one, open the project workspace and use <strong>Reset password</strong>.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    document.getElementById('copy-client-login').addEventListener('click', async () => {
+      const input = document.getElementById('client-login-url');
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(input.value);
+        status.textContent = 'Sign-in link copied. You can now share it with the client.';
+      } catch (error) {
+        input.focus();
+        input.select();
+        status.textContent = 'Link selected. Copy it with Ctrl+C.';
+      }
+    });
+  </script>
+</body></html>

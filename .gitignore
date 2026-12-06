@@ -1,0 +1,5 @@
+.env
+scopeguard.db
+__pycache__/
+*.py[cod]
+uploads/

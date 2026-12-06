@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request approval · ScopeGuard</title><script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'DM Sans',sans-serif}.display{font-family:'Manrope',sans-serif}</style>
+</head>
+<body class="min-h-screen bg-[#f7f8f6] text-slate-900">
+  <header class="border-b border-slate-200/80 bg-white"><div class="mx-auto flex max-w-5xl items-center justify-between px-5 py-4"><a href="#" aria-label="ScopeGuard" class="inline-flex rounded-xl bg-[#102e2a] p-1.5"><img src="{{ url_for('static', filename='images/trans.webp') }}" alt="ScopeGuard" class="h-[56px] w-[84px] object-contain"></a><span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-500">CLIENT APPROVAL</span></div></header>
+  <main class="mx-auto max-w-3xl px-5 py-10 sm:py-14">
+    <div class="text-center"><p class="text-xs font-bold uppercase tracking-[.2em] text-emerald-800">{{ item.client_name }} · {{ item.project_title }}</p><h1 class="display mt-3 text-3xl font-extrabold sm:text-4xl">Let’s make a clear call.</h1><p class="mx-auto mt-3 max-w-xl text-slate-500">Your project partner has reviewed a request beyond the original agreement. Choose how you’d like to move forward.</p></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="mt-7 rounded-xl border px-4 py-3 text-sm {{ 'border-red-200 bg-red-50 text-red-700' if category == 'error' else 'border-emerald-200 bg-emerald-50 text-emerald-800' }}">{{ message }}</div>{% endfor %}{% endwith %}
+    <article class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="p-6 sm:p-8"><p class="text-xs font-bold uppercase tracking-widest text-slate-400">THE REQUEST</p><blockquote class="mt-3 border-l-2 border-[#a5d64d] pl-4 text-base leading-7 text-slate-800">“{{ item.client_message }}”</blockquote>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2"><div class="rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400">AGREED SCOPE</p><p class="mt-2 text-sm leading-6 text-slate-700">{{ item.matched_clause }}</p></div><div class="rounded-xl bg-slate-50 p-4"><p class="text-xs font-bold uppercase tracking-wider text-slate-400">ESTIMATED ADD-ON</p><p class="display mt-2 text-2xl font-extrabold">${{ '{:,.0f}'.format(item.extra_cost) }} <span class="text-sm font-semibold text-slate-400">+ {{ item.timeline_days }} day{{ '' if item.timeline_days == 1 else 's' }}</span></p><p class="mt-1 text-xs text-slate-500">About {{ item.estimated_hours|round(1) }} hours of additional work</p></div></div>
+      </div>
+      {% if item.status == 'pending' %}
+      <form method="post" class="border-t border-slate-100 bg-[#fbfcfa] p-6 sm:p-8"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+        <h2 class="display text-lg font-extrabold">How would you like to proceed?</h2><p class="mt-1 text-sm text-slate-500">Your selection is sent directly to the project team.</p>
+        <div class="mt-5 grid gap-3">
+          <button name="action" value="approve" class="flex items-center rounded-xl bg-[#102e2a] p-4 text-left text-white transition hover:bg-emerald-900"><span><span class="block font-bold">Approve the add-on</span><span class="mt-1 block text-sm text-white/65">+ ${{ '{:,.0f}'.format(item.extra_cost) }} · + {{ item.timeline_days }} day{{ '' if item.timeline_days == 1 else 's' }}</span></span></button>
+          <div class="rounded-xl border border-slate-200 bg-white p-4"><div class="flex items-start justify-between gap-3"><div><p class="font-bold">Swap an existing feature</p><p class="mt-1 text-sm text-slate-500">Trade a planned item for this request, with no added fee.</p></div><span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800">$0 extra</span></div>
+            <label class="mt-4 block text-xs font-bold text-slate-500">FEATURE TO TRADE OFF<select required name="swap_clause" class="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-emerald-700">{% for clause in clauses %}<option value="{{ clause }}">{{ clause }}</option>{% endfor %}</select></label>
+            <button name="action" value="swap" class="mt-3 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:border-emerald-700 hover:text-emerald-800">Confirm feature swap</button>
+          </div>
+          <button name="action" value="defer" class="flex items-center rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-slate-400"><span><span class="block font-bold text-slate-800">Defer to Phase 2</span><span class="mt-1 block text-sm text-slate-500">Keep the current project plan unchanged.</span></span></button>
+        </div>
+      </form>
+      {% else %}
+      <div class="border-t border-slate-100 bg-emerald-50/60 p-6 sm:p-8"><p class="text-xs font-bold uppercase tracking-widest text-emerald-800">DECISION RECORDED</p><h2 class="display mt-2 text-xl font-extrabold">{{ item.status|capitalize }}{% if item.status == 'swapped' %} · no added fee{% elif item.status == 'deferred' %} to Phase 2{% endif %}</h2><p class="mt-2 text-sm text-slate-600">{% if item.status == 'approved' %}The project team has been notified that you approved this add-on.{% elif item.status == 'swapped' %}The team will trade “{{ item.swap_clause }}” for the requested work.{% else %}The current project phase will remain unchanged.{% endif %}</p></div>
+      {% endif %}
+    </article>
+    <p class="mt-6 text-center text-xs text-slate-400">No account required. This secure link is unique to this project request.</p>
+  </main>
+</body></html>

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if project is defined %}{{ project.title }}{% else %}Your projects{% endif %} · Client Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'DM Sans',sans-serif}.display{font-family:'Manrope',sans-serif}textarea{resize:vertical}</style>
+</head>
+<body class="min-h-screen bg-[#f7f8f6] text-slate-900">
+{% if project is defined %}
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-7">
+      <a href="{{ url_for('client_portal') }}" class="flex items-center gap-3"><span class="grid h-[52px] w-[78px] place-items-center rounded-lg bg-[#102e2a] p-1"><img src="{{ url_for('static', filename='images/trans.webp') }}" alt="ScopeGuard" class="h-full w-full object-contain"></span><span class="text-[11px] text-slate-500">Client portal</span></a>
+      <div class="flex items-center gap-3"><span class="hidden max-w-48 truncate text-xs text-slate-500 sm:block">{{ email }}</span><form action="{{ url_for('client_logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">Sign out</button></form></div>
+    </div>
+  </header>
+  <main class="mx-auto max-w-6xl px-5 py-8 sm:px-7 lg:py-10">
+    <a href="{{ url_for('client_portal') }}" class="text-xs font-bold text-emerald-800 hover:underline">Back to your projects</a>
+    <div class="mt-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-800">{{ project.client_name }} · PROJECT PORTAL</p><h1 class="display mt-2 text-3xl font-extrabold">{{ project.title }}</h1><p class="mt-2 text-sm text-slate-500">A private place to share requests, voice notes, and project decisions.</p></div><div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"><span class="text-slate-500">Project value</span><strong class="ml-2">${{ '{:,.0f}'.format(project.original_budget) }}</strong></div></div>
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div role="alert" class="mt-5 rounded-xl border px-4 py-3 text-sm {{ 'border-red-200 bg-red-50 text-red-700' if category == 'error' else 'border-emerald-200 bg-emerald-50 text-emerald-800' }}">{{ message }}</div>{% endfor %}{% endwith %}
+    <div class="mt-7 grid items-start gap-6 lg:grid-cols-[.85fr_1.15fr]">
+      <section class="space-y-5">
+        <article class="rounded-2xl border border-slate-200 bg-white p-6">
+          <p class="text-xs font-bold uppercase tracking-widest text-slate-400">YOUR PROJECT AGREEMENT</p><h2 class="display mt-1 text-lg font-extrabold">Included in this project</h2>
+          <ul class="mt-4 space-y-3">{% for clause in project.scope_clauses.splitlines() if clause.strip() %}<li class="flex gap-3 text-sm leading-6 text-slate-700"><span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#a5d64d]"></span><span>{{ clause.lstrip('- ').strip() }}</span></li>{% endfor %}</ul>
+        </article>
+        <article class="rounded-2xl border border-slate-200 bg-white p-6">
+          <div class="flex items-start justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-slate-400">SEND A REQUEST</p><h2 class="display mt-1 text-lg font-extrabold">Tell us what you need.</h2><p class="mt-2 text-sm leading-6 text-slate-500">Your project team will review it against the agreement and reply here.</p></div><span class="text-xl" aria-hidden="true">✦</span></div>
+          <div class="mt-4 flex flex-wrap items-center gap-2"><button id="record-start" type="button" class="rounded-lg bg-[#102e2a] px-3 py-2 text-xs font-bold text-white hover:bg-emerald-900">● Record voice note</button><button id="record-stop" type="button" disabled class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-400 disabled:cursor-not-allowed">Stop recording</button><span id="record-status" role="status" class="text-xs text-slate-500"></span></div>
+          <form method="post" enctype="multipart/form-data" class="mt-4">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <label for="client-message" class="text-sm font-bold text-slate-700">Short note or transcript <span class="text-red-600">*</span></label>
+            <textarea id="client-message" name="client_message" required maxlength="4000" rows="4" class="mt-2 w-full rounded-xl border border-slate-200 bg-[#fbfcfa] px-4 py-3 text-sm leading-6 outline-none transition focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" placeholder="Describe what you’d like us to work on…"></textarea>
+            <label for="voice-file" class="mt-4 block text-xs font-bold text-slate-600">Attach a voice recording (optional)</label><input id="voice-file" type="file" name="voice_recording" accept="audio/webm,audio/ogg,audio/mp4,audio/wav,audio/mpeg" class="mt-2 block w-full text-xs text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-bold file:text-emerald-900 hover:file:bg-emerald-100">
+            <p class="mt-2 text-[11px] text-slate-400">A short note helps the team understand and analyze your request. Audio limit: 16 MB.</p>
+            <button class="mt-4 w-full rounded-xl bg-[#102e2a] px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900">Send request to project team</button>
+          </form>
+        </article>
+      </section>
+      <section>
+        <div class="flex items-end justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-emerald-800">PROJECT MESSAGES</p><h2 class="display mt-1 text-xl font-extrabold">Your conversation</h2><p class="mt-1 text-sm text-slate-500">Requests, team replies, and decisions stay together.</p></div><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">{{ messages|length }}</span></div>
+        <div class="mt-4 space-y-3">
+          {% for message in messages %}
+          <article class="rounded-2xl border {{ 'border-emerald-100 bg-white' if message.sender_role == 'agency' else 'border-slate-200 bg-white' }} p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-3"><span class="text-xs font-extrabold uppercase tracking-wider {{ 'text-emerald-800' if message.sender_role == 'agency' else 'text-slate-500' }}">{{ 'Project team · ' ~ message.kind|replace('_',' ') if message.sender_role == 'agency' else 'You · request' }}</span><time class="shrink-0 text-[11px] text-slate-400">{{ message.created_at[:16]|replace('T',' ') }}</time></div>
+            <p class="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{{ message.body }}</p>
+            {% if message.audio_filename %}<div class="mt-3 rounded-xl bg-[#f7f8f6] p-3"><p class="mb-2 text-xs font-bold text-slate-600">Voice note</p><audio controls preload="none" class="w-full" src="{{ url_for('request_audio', request_id=message.request_id) }}">Your browser does not support audio playback.</audio></div>{% endif %}
+            {% if message.kind == 'request' and message.verdict %}<div class="mt-3 flex flex-wrap items-center gap-2"><span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold {{ 'bg-amber-50 text-amber-800' if message.verdict == 'out_of_scope' else ('bg-lime-50 text-lime-800' if message.verdict == 'goodwill' else 'bg-emerald-50 text-emerald-800') }}">{{ message.verdict|replace('_',' ')|upper }}</span><span class="text-xs text-slate-500">Status: {{ message.request_status|replace('_',' ')|capitalize }}</span>{% if message.verdict == 'out_of_scope' %}<span class="text-xs text-slate-500">${{ '{:,.0f}'.format(message.extra_cost) }} · +{{ message.timeline_days }} days</span>{% endif %}</div>{% endif %}
+            {% if message.kind == 'approval' and message.token and message.request_status == 'pending' %}<a href="{{ url_for('approve_request', token=message.token) }}" class="mt-4 inline-flex rounded-lg bg-[#102e2a] px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-900">Review and choose an option</a>{% elif message.kind == 'approval' and message.request_status %}<p class="mt-3 text-xs font-bold text-emerald-800">Decision: {{ message.request_status|replace('_',' ')|capitalize }}</p>{% endif %}
+          </article>
+          {% else %}<div class="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center"><p class="display font-bold">Your conversation starts here.</p><p class="mt-2 text-sm text-slate-500">Send your first request and it will appear in this space.</p></div>{% endfor %}
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const startButton = document.getElementById('record-start');
+    const stopButton = document.getElementById('record-stop');
+    const status = document.getElementById('record-status');
+    const fileInput = document.getElementById('voice-file');
+    let recorder;
+    let activeStream;
+    let recordedChunks = [];
+
+    startButton.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        status.textContent = 'Voice recording is not supported here. Choose an audio file below.';
+        return;
+      }
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const preferred = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'];
+        const mimeType = preferred.find(type => MediaRecorder.isTypeSupported(type));
+        recorder = new MediaRecorder(activeStream, mimeType ? { mimeType } : undefined);
+        recordedChunks = [];
+        recorder.addEventListener('dataavailable', event => {
+          if (event.data.size) recordedChunks.push(event.data);
+        });
+        recorder.addEventListener('stop', () => {
+          const mime = (recorder.mimeType || 'audio/webm').split(';')[0];
+          const extension = mime === 'audio/ogg' ? 'ogg' : (mime === 'audio/mp4' ? 'm4a' : 'webm');
+          const audioFile = new File(recordedChunks, `voice-request.${extension}`, { type: mime });
+          const transfer = new DataTransfer();
+          transfer.items.add(audioFile);
+          fileInput.files = transfer.files;
+          status.textContent = 'Recording attached. Add a short note, then send.';
+          activeStream.getTracks().forEach(track => track.stop());
+          activeStream = null;
+        });
+        recorder.start();
+        startButton.disabled = true;
+        stopButton.disabled = false;
+        stopButton.classList.remove('text-slate-400');
+        stopButton.classList.add('text-slate-700', 'hover:bg-slate-50');
+        status.textContent = 'Recording…';
+      } catch (error) {
+        status.textContent = 'Microphone access failed. Allow microphone access or attach an audio file.';
+      }
+    });
+
+    stopButton.addEventListener('click', () => {
+      if (recorder && recorder.state === 'recording') recorder.stop();
+      startButton.disabled = false;
+      stopButton.disabled = true;
+      stopButton.classList.add('text-slate-400');
+      stopButton.classList.remove('text-slate-700', 'hover:bg-slate-50');
+    });
+  </script>
+{% else %}
+  <header class="border-b border-slate-200 bg-white"><div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-7"><a href="{{ url_for('client_portal') }}" class="flex items-center gap-3"><span class="grid h-[52px] w-[78px] place-items-center rounded-lg bg-[#102e2a] p-1"><img src="{{ url_for('static', filename='images/trans.webp') }}" alt="ScopeGuard" class="h-full w-full object-contain"></span><span class="text-[11px] text-slate-500">Client portal</span></a><div class="flex items-center gap-3"><span class="hidden text-xs text-slate-500 sm:block">{{ session.get('client_email') }}</span><form action="{{ url_for('client_logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600">Sign out</button></form></div></div></header>
+  <main class="mx-auto max-w-6xl px-5 py-8 sm:px-7 lg:py-10">
+    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-800">CLIENT WORKSPACE</p><h1 class="display mt-2 text-3xl font-extrabold sm:text-4xl">Your projects</h1><p class="mt-2 text-sm text-slate-500">Everything you need to follow progress and stay in touch with your project team.</p></div><p class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-500">Signed in as <span class="text-slate-800">{{ session.get('client_email') }}</span></p></div>
+    <section class="mt-7 grid gap-4 sm:grid-cols-3">
+      <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Projects</p><p class="display mt-2 text-3xl font-extrabold">{{ projects|length }}</p><p class="mt-1 text-xs text-slate-400">Assigned to your account</p></article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Requests sent</p><p class="display mt-2 text-3xl font-extrabold">{{ projects|sum(attribute='request_count') }}</p><p class="mt-1 text-xs text-slate-400">Across your projects</p></article>
+      <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Portal messages</p><p class="display mt-2 text-3xl font-extrabold">{{ projects|sum(attribute='message_count') }}</p><p class="mt-1 text-xs text-slate-400">Updates from you and your team</p></article>
+    </section>
+    <section class="mt-9"><div class="flex items-end justify-between"><div><h2 class="display text-xl font-extrabold">Active projects</h2><p class="mt-1 text-sm text-slate-500">Open a project to send a request or read the latest reply.</p></div><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">{{ projects|length }} PROJECTS</span></div>
+      <div class="mt-4 grid gap-4 md:grid-cols-2">{% for item in projects %}<a href="{{ url_for('client_project_portal', project_id=item.id) }}" class="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg"><div><p class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ item.client_name }}</p><h3 class="display mt-1 text-lg font-extrabold">{{ item.title }}</h3></div><div class="mt-5 flex gap-4 text-xs text-slate-500"><span>{{ item.request_count }} requests</span><span>{{ item.message_count }} messages</span></div><div class="mt-5 border-t border-slate-100 pt-4 text-sm font-bold text-emerald-800">Open workspace</div></a>{% else %}<div class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">No projects are assigned to this portal yet.</div>{% endfor %}</div>
+    </section>
+  </main>
+{% endif %}
+</body></html>

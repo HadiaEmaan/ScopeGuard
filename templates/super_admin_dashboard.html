@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platform Overview · ScopeGuard</title><script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>body{font-family:'DM Sans',sans-serif}.display{font-family:'Manrope',sans-serif}</style>
+</head>
+<body class="min-h-screen bg-[#f7f8f6] text-slate-900">
+  <div class="min-h-screen md:flex">
+    {% set current_section = 'super' %}
+    {% include 'partials/sidebar.html' %}
+    <div class="min-w-0 flex-1">
+      <header class="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:hidden">
+        <button id="sidebar-toggle" type="button" class="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-700" aria-label="Open navigation" aria-controls="app-sidebar" aria-expanded="false">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <div class="min-w-0 flex-1"><p class="text-sm font-bold text-slate-900">Platform overview</p><p class="text-[11px] text-slate-500">Super admin</p></div>
+        <span class="max-w-[42%] truncate text-xs text-slate-500">{{ email }}</span>
+      </header>
+      <main class="mx-auto w-full max-w-7xl px-5 py-8 sm:px-7 lg:px-9">
+        <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          <div><p class="text-xs font-bold uppercase tracking-[.18em] text-emerald-800">SCOPEGUARD PLATFORM</p><h1 class="display mt-2 text-3xl font-extrabold sm:text-4xl">Global overview</h1><p class="mt-2 text-slate-500">Agency accounts, clients, scope changes, and protected revenue across the platform.</p></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">SUPER ADMIN</span>
+            <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token() }}"><button class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50">Sign out</button></form>
+          </div>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div role="alert" class="mt-5 rounded-xl border px-4 py-3 text-sm {{ 'border-red-200 bg-red-50 text-red-700' if category == 'error' else 'border-emerald-200 bg-emerald-50 text-emerald-800' }}">{{ message }}</div>{% endfor %}{% endwith %}
+
+        <section class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Platform accounts</p><p class="display mt-3 text-3xl font-extrabold">{{ totals.admin_count }}</p><p class="mt-2 text-xs text-slate-400">Agency admins and super-admin</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Client accounts</p><p class="display mt-3 text-3xl font-extrabold">{{ totals.client_count }}</p><p class="mt-2 text-xs text-slate-400">Agency-assigned portal logins</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Projects</p><p class="display mt-3 text-3xl font-extrabold">{{ totals.project_count }}</p><p class="mt-2 text-xs text-slate-400">Across all agency accounts</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Scope change requests</p><p class="display mt-3 text-3xl font-extrabold">{{ totals.change_count }}</p><p class="mt-2 text-xs text-slate-400">Analyzed across the platform</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Revenue protected</p><p class="display mt-3 text-3xl font-extrabold">${{ '{:,.0f}'.format(totals.protected_revenue) }}</p><p class="mt-2 text-xs text-slate-400">Approved paid add-ons</p></article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5"><p class="text-sm font-semibold text-slate-500">Revenue at risk</p><p class="display mt-3 text-3xl font-extrabold">${{ '{:,.0f}'.format(totals.at_risk) }}</p><p class="mt-2 text-xs text-slate-400">Pending out-of-scope work</p></article>
+        </section>
+
+        <section class="mt-8 grid items-start gap-5 xl:grid-cols-[.8fr_1.2fr]">
+          <article class="rounded-2xl border border-slate-200 bg-white p-6">
+            <p class="text-xs font-bold uppercase tracking-widest text-emerald-800">ACCOUNT MANAGEMENT</p><h2 class="display mt-1 text-xl font-extrabold">Add an agency admin</h2><p class="mt-2 text-sm leading-6 text-slate-500">Create a separate agency workspace login. The new admin can add their own projects and clients.</p>
+            <form method="post" class="mt-5 space-y-4">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <label class="block text-sm font-bold text-slate-700">Admin email<input type="email" name="email" required autocomplete="email" class="mt-2 w-full rounded-xl border border-slate-200 bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" placeholder="admin@agency.com"></label>
+              <label class="block text-sm font-bold text-slate-700">Temporary password<input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password" class="mt-2 w-full rounded-xl border border-slate-200 bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" placeholder="At least 8 characters"></label>
+              <label class="block text-sm font-bold text-slate-700">Confirm password<input type="password" name="confirm_password" required minlength="8" maxlength="128" autocomplete="new-password" class="mt-2 w-full rounded-xl border border-slate-200 bg-[#fbfcfa] px-3 py-3 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10" placeholder="Enter it again"></label>
+              <button class="w-full rounded-xl bg-[#102e2a] px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-900">Create agency account</button>
+            </form>
+          </article>
+          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div class="border-b border-slate-100 px-5 py-4"><h2 class="display font-extrabold">All accounts</h2><p class="mt-1 text-xs text-slate-500">Platform-wide client counts, project changes, and financial totals by account.</p></div>
+            <div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-sm">
+              <thead class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400"><tr><th class="px-4 py-3">Account</th><th class="px-3 py-3">Clients</th><th class="px-3 py-3">Projects</th><th class="px-3 py-3">Changes</th><th class="px-3 py-3">Protected</th><th class="px-3 py-3">At risk</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                {% for account in accounts %}<tr><td class="px-4 py-4"><p class="font-semibold text-slate-800">{{ account.email }}</p><div class="mt-1 flex items-center gap-2"><span class="rounded-full px-2 py-0.5 text-[10px] font-bold {{ 'bg-violet-50 text-violet-800' if account.is_super_admin else 'bg-slate-100 text-slate-600' }}">{{ 'Super admin' if account.is_super_admin else 'Agency admin' }}</span><span class="text-[10px] text-slate-400">Since {{ account.created_at[:10] }}</span></div></td><td class="px-3 py-4">{{ account.client_count }}</td><td class="px-3 py-4">{{ account.project_count }}</td><td class="px-3 py-4">{{ account.change_count }}</td><td class="px-3 py-4 font-semibold text-emerald-800">${{ '{:,.0f}'.format(account.protected_revenue) }}</td><td class="px-3 py-4 font-semibold text-amber-700">${{ '{:,.0f}'.format(account.at_risk) }}</td></tr>{% else %}<tr><td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500">No accounts are registered yet.</td></tr>{% endfor %}
+              </tbody>
+            </table></div>
+          </section>
+        </section>
+
+        <section class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div class="border-b border-slate-100 px-5 py-4"><h2 class="display font-extrabold">Recent scope changes</h2><p class="mt-1 text-xs text-slate-500">Latest requests submitted across all agency projects.</p></div>
+          {% if recent_changes %}<div class="divide-y divide-slate-100">{% for change in recent_changes %}<article class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center"><div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold text-slate-800">{{ change.client_message }}</p><p class="mt-1 truncate text-xs text-slate-400">{{ change.agency_email }} · {{ change.project_title }} · {{ change.created_at[:10] }}</p></div><div class="flex shrink-0 items-center gap-2"><span class="rounded-full px-2.5 py-1 text-[10px] font-bold {{ 'bg-amber-50 text-amber-800' if change.verdict == 'out_of_scope' else ('bg-lime-50 text-lime-800' if change.verdict == 'goodwill' else 'bg-emerald-50 text-emerald-800') }}">{{ change.verdict|replace('_',' ')|upper }}</span><span class="text-xs font-semibold text-slate-600">{{ change.status|replace('_',' ')|capitalize }}</span>{% if change.extra_cost %}<span class="text-xs font-bold text-slate-700">${{ '{:,.0f}'.format(change.extra_cost) }}</span>{% endif %}</div></article>{% endfor %}</div>{% else %}<p class="px-5 py-10 text-center text-sm text-slate-500">No scope changes have been submitted.</p>{% endif %}
+        </section>
+      </main>
+    </div>
+  </div>
+</body></html>

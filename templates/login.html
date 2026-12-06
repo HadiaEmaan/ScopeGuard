@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a32">
+  <title>{{ 'Create account' if mode == 'register' else 'Sign in' }} · ScopeGuard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "DM Sans", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      --forest: #153a32;
+      --forest-deep: #102f29;
+      --mint: #78c1b6;
+      --lime: #d3ef91;
+      --ink: #1d3831;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 38px;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 9% 9%, rgba(119, 190, 169, .18), transparent 28%),
+        radial-gradient(ellipse at 88% 81%, rgba(105, 173, 151, .2), transparent 29%),
+        linear-gradient(132deg, #173e35 0%, #102e29 58%, #1b493b 100%);
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: 0;
+      content: "";
+      border: 1px solid rgba(226, 255, 243, .08);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    body::before {
+      width: 430px;
+      height: 430px;
+      left: -255px;
+      bottom: -240px;
+      box-shadow: 0 0 0 42px rgba(226, 255, 243, .025), 0 0 0 88px rgba(226, 255, 243, .02);
+    }
+
+    body::after {
+      width: 300px;
+      height: 300px;
+      right: -190px;
+      top: -190px;
+      box-shadow: 0 0 0 38px rgba(226, 255, 243, .025), 0 0 0 78px rgba(226, 255, 243, .02);
+    }
+
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(380px, .95fr);
+      width: min(1190px, 100%);
+      min-height: 690px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 34px;
+      background: var(--forest);
+      box-shadow: 0 35px 100px rgba(4, 21, 17, .32), 0 2px 8px rgba(4, 21, 17, .12);
+      transform-origin: center;
+      animation: auth-flip-in 680ms cubic-bezier(.2, .78, .24, 1) both;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+    }
+
+    @keyframes auth-flip-in {
+      0% { opacity: 0; transform: perspective(1500px) rotateY(-72deg) scale(.97); }
+      58% { opacity: 1; }
+      100% { opacity: 1; transform: perspective(1500px) rotateY(0) scale(1); }
+    }
+
+    .story-panel {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 43px 48px 34px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 24% 40%, rgba(205, 232, 224, .52), transparent 37%),
+        #fbfcf9;
+    }
+
+    .story-panel::after {
+      position: absolute;
+      z-index: 0;
+      top: -10%;
+      right: -119px;
+      width: 190px;
+      height: 120%;
+      border-radius: 50%;
+      background: #fbfcf9;
+      content: "";
+      pointer-events: none;
+    }
+
+    .story-brand,
+    .story-content,
+    .story-footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .story-brand {
+      display: block;
+      width: fit-content;
+      line-height: 0;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 168px;
+      height: auto;
+      object-fit: contain;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .story-content {
+      width: 100%;
+      max-width: 480px;
+      margin: 6px auto 0;
+      text-align: center;
+    }
+
+    .scene {
+      position: relative;
+      display: grid;
+      height: 305px;
+      place-items: center;
+      margin: 0 auto 13px;
+    }
+
+    .scene-orbit {
+      position: absolute;
+      width: 310px;
+      height: 245px;
+      border: 1px solid rgba(63, 135, 116, .1);
+      border-radius: 48% 52% 43% 57% / 49% 42% 58% 51%;
+      background: rgba(215, 237, 228, .36);
+      transform: rotate(-9deg);
+    }
+
+    .scene-orbit::before,
+    .scene-orbit::after {
+      position: absolute;
+      content: "";
+      border: 1px solid rgba(63, 135, 116, .1);
+      border-radius: 50%;
+    }
+
+    .scene-orbit::before { inset: 20px -17px -13px 15px; }
+    .scene-orbit::after { inset: 39px -32px -27px 31px; }
+
+    .scene-glow {
+      position: absolute;
+      width: 205px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(143, 198, 180, .22);
+      filter: blur(2px);
+    }
+
+    .scene-art {
+      position: relative;
+      width: min(370px, 100%);
+      height: 270px;
+      overflow: visible;
+    }
+
+    .scene-card {
+      position: absolute;
+      display: flex;
+      min-width: 144px;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border: 1px solid rgba(40, 85, 69, .08);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 12px 32px rgba(43, 92, 75, .12);
+      text-align: left;
+    }
+
+    .scene-card-top { top: 22px; right: 2px; transform: rotate(4deg); }
+    .scene-card-bottom { bottom: 17px; left: 3px; transform: rotate(-4deg); }
+
+    .scene-card-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 11px;
+      color: #24574a;
+      background: #e8f4e3;
+    }
+
+    .scene-card-icon svg { width: 19px; height: 19px; }
+    .scene-card strong { display: block; color: #24463a; font-size: 11px; font-weight: 700; }
+    .scene-card small { display: block; margin-top: 3px; color: #83958c; font-size: 9px; }
+
+    .story-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #527967;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    .story-label::before {
+      width: 17px;
+      height: 1px;
+      background: #91b99d;
+      content: "";
+    }
+
+    .story-title {
+      max-width: 390px;
+      margin: 13px auto 0;
+      color: #173c32;
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(26px, 3vw, 37px);
+      font-weight: 800;
+      letter-spacing: -1.6px;
+      line-height: 1.15;
+    }
+
+    .story-copy {
+      max-width: 365px;
+      margin: 12px auto 0;
+      color: #6b8176;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .story-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #82948a;
+      font-size: 10px;
+    }
+
+    .footer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #7ab58c;
+      box-shadow: 0 0 0 4px #e6f1e7;
+    }
+
+    .form-panel {
+      position: relative;
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      justify-content: center;
+      padding: 58px 60px;
+      background:
+        radial-gradient(ellipse at 100% 100%, rgba(85, 148, 117, .12), transparent 45%),
+        linear-gradient(145deg, #1a463a 0%, #153a32 58%, #173c33 100%);
+    }
+
+    .form-panel::before {
+      position: absolute;
+      top: -145px;
+      right: -110px;
+      width: 280px;
+      height: 280px;
+      border: 1px solid rgba(242, 255, 246, .07);
+      border-radius: 50%;
+      box-shadow: 0 0 0 27px rgba(242, 255, 246, .025), 0 0 0 63px rgba(242, 255, 246, .018);
+      content: "";
+      pointer-events: none;
+    }
+
+    .form-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 365px;
+    }
+
+    .mobile-brand { display: none; }
+
+    .eyebrow {
+      margin: 0;
+      color: #9dc9ac;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .form-title {
+      margin: 11px 0 0;
+      color: #f7fbf6;
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(30px, 4vw, 39px);
+      font-weight: 800;
+      letter-spacing: -1.6px;
+      line-height: 1.14;
+    }
+
+    .form-subtitle {
+      margin: 11px 0 0;
+      color: rgba(235, 246, 238, .62);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .flash-list { display: grid; gap: 9px; margin-top: 19px; }
+    .flash {
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 11px;
+      color: #fbe0da;
+      background: rgba(126, 54, 46, .22);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .flash-success { color: #ddf2d8; background: rgba(59, 113, 69, .2); }
+
+    .demo-form { margin-top: 25px; }
+
+    .demo-button {
+      display: flex;
+      width: 100%;
+      min-height: 47px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid rgba(206, 239, 145, .3);
+      border-radius: 999px;
+      color: #e4f4c6;
+      background: rgba(213, 240, 164, .08);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, transform .2s ease;
+    }
+
+    .demo-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(206, 239, 145, .55);
+      background: rgba(213, 240, 164, .14);
+    }
+
+    .demo-sparkle { color: var(--lime); font-size: 16px; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0;
+      color: rgba(234, 245, 236, .42);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+    }
+
+    .divider::before,
+    .divider::after { height: 1px; flex: 1; background: rgba(255, 255, 255, .13); content: ""; }
+    .auth-form { display: grid; gap: 17px; }
+
+    .field-label {
+      display: block;
+      color: rgba(240, 248, 242, .83);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .field-wrap { position: relative; display: block; margin-top: 8px; }
+
+    .field-icon {
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      width: 16px;
+      height: 16px;
+      color: rgba(210, 232, 216, .5);
+      pointer-events: none;
+      transform: translateY(-50%);
+    }
+
+    .field {
+      display: block;
+      width: 100%;
+      height: 47px;
+      padding: 0 15px 0 43px;
+      border: 1px solid rgba(225, 243, 230, .11);
+      border-radius: 999px;
+      outline: none;
+      color: #f7fbf7;
+      background: rgba(7, 31, 26, .42);
+      font: inherit;
+      font-size: 12px;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .field::placeholder { color: rgba(217, 235, 220, .46); }
+    .field:focus {
+      border-color: rgba(120, 193, 182, .8);
+      background: rgba(7, 31, 26, .58);
+      box-shadow: 0 0 0 4px rgba(120, 193, 182, .11);
+    }
+
+    .submit-button {
+      display: flex;
+      width: 100%;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 5px;
+      border: 0;
+      border-radius: 999px;
+      color: #10362f;
+      background: var(--mint);
+      box-shadow: 0 8px 20px rgba(65, 151, 139, .16);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+    }
+
+    .submit-button:hover {
+      transform: translateY(-1px);
+      background: #8bd0c5;
+      box-shadow: 0 11px 23px rgba(65, 151, 139, .24);
+    }
+
+    .account-switch {
+      margin: 24px 0 0;
+      color: rgba(233, 244, 236, .65);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .account-switch a {
+      margin-left: 4px;
+      color: #a4d5c6;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(164, 213, 198, .42);
+      text-underline-offset: 3px;
+    }
+
+    .account-switch a:hover { color: #d4ef91; }
+
+    .form-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 31px 0 0;
+      color: rgba(228, 242, 232, .38);
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .form-note svg { width: 13px; height: 13px; color: rgba(180, 218, 187, .65); }
+
+    .register .story-panel { order: 2; }
+    .register .form-panel { order: 1; }
+    .register .story-panel::after { right: auto; left: -119px; }
+    .register .auth-card { animation-name: auth-flip-in-reverse; }
+
+    @keyframes auth-flip-in-reverse {
+      0% { opacity: 0; transform: perspective(1500px) rotateY(72deg) scale(.97); }
+      58% { opacity: 1; }
+      100% { opacity: 1; transform: perspective(1500px) rotateY(0) scale(1); }
+    }
+
+    @media (max-width: 820px) {
+      body { padding: 22px; }
+      .auth-card {
+        grid-template-columns: minmax(0, .9fr) minmax(340px, 1.1fr);
+        min-height: 620px;
+      }
+      .story-panel { padding: 34px 30px 28px; }
+      .story-panel::after { right: -130px; }
+      .register .story-panel::after { right: auto; left: -130px; }
+      .scene { height: 250px; }
+      .scene-art { transform: scale(.88); }
+      .scene-orbit { transform: scale(.85) rotate(-9deg); }
+      .form-panel { padding: 42px 32px; }
+    }
+
+    @media (max-width: 620px) {
+      body { display: block; padding: 14px; }
+      .auth-card {
+        display: flex;
+        min-height: calc(100svh - 28px);
+        flex-direction: column;
+        border-radius: 25px;
+      }
+      .story-panel,
+      .register .story-panel {
+        order: 1;
+        min-height: 270px;
+        flex: 0 0 270px;
+        padding: 22px 24px 20px;
+      }
+      .story-panel::after,
+      .register .story-panel::after { display: none; }
+      .brand-logo { width: 126px; }
+      .brand-name { font-size: 16px; }
+      .story-content { margin: 3px auto 0; }
+      .scene { height: 143px; margin-bottom: 4px; }
+      .scene-art { transform: scale(.61); }
+      .scene-orbit { transform: scale(.62) rotate(-9deg); }
+      .scene-glow { transform: scale(.7); }
+      .scene-card { transform: scale(.8); }
+      .scene-card-top { right: -13px; }
+      .scene-card-bottom { bottom: 0; left: -12px; }
+      .story-label { font-size: 8px; }
+      .story-title { margin-top: 7px; font-size: 24px; letter-spacing: -1px; }
+      .story-copy { display: none; }
+      .story-footer { display: none; }
+      .form-panel,
+      .register .form-panel {
+        order: 2;
+        flex: 1 0 auto;
+        padding: 34px 26px 30px;
+      }
+      .register .story-panel { order: 2; }
+      .register .form-panel { order: 1; }
+      .register .story-panel { min-height: 230px; flex-basis: 230px; }
+      .register .scene { height: 115px; }
+      .form-inner { max-width: 390px; }
+      .form-title { font-size: 31px; }
+      .form-note { margin-top: 23px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="{{ mode }}">
+  <main class="auth-card">
+    <section class="story-panel" aria-label="About ScopeGuard">
+      <a class="story-brand" href="{{ url_for('login') }}" aria-label="ScopeGuard home">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/scopeguard-logo.png') }}" alt="ScopeGuard">
+      </a>
+
+      <div class="story-content">
+        <div class="scene" aria-hidden="true">
+          <div class="scene-orbit"></div>
+          <div class="scene-glow"></div>
+          <div class="scene-art">
+            <svg viewBox="0 0 370 270" width="370" height="270" fill="none">
+              <ellipse cx="184" cy="228" rx="117" ry="17" fill="#A9CFC0" fill-opacity=".29"/>
+              <path d="M83 183c-13-19-9-49 10-67 13-13 31-16 45-12 8-29 36-49 69-46 33 3 55 27 57 57 20 9 31 30 25 51-6 22-25 34-51 35H113c-13 0-23-6-30-18Z" fill="#D6EAE1" fill-opacity=".72"/>
+              <path d="M106 181c-8-13-5-31 8-41 10-9 23-10 34-6 7-20 25-32 48-30 24 2 39 19 40 41 13 6 21 21 17 36-4 14-17 23-35 23h-93c-9 0-15-8-19-23Z" fill="#B8D9CA" fill-opacity=".64"/>
+              <path d="M134 192c12-25 24-37 47-42 20-5 39-2 57 8" stroke="#8DB8A3" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 7"/>
+              <circle cx="142" cy="177" r="5" fill="#6BAE94"/>
+              <circle cx="188" cy="156" r="5" fill="#6BAE94"/>
+              <circle cx="229" cy="160" r="5" fill="#D5A85F"/>
+              <rect x="139" y="176" width="89" height="43" rx="12" fill="#fff" fill-opacity=".88" stroke="#fff"/>
+              <rect x="149" y="187" width="25" height="22" rx="7" fill="#E7F3E9"/>
+              <path d="M156 198h11m-5.5-5.5v11" stroke="#56866F" stroke-width="1.7" stroke-linecap="round"/>
+              <rect x="181" y="188" width="35" height="4" rx="2" fill="#9CB7A7"/>
+              <rect x="181" y="197" width="27" height="3" rx="1.5" fill="#D1DDD4"/>
+              <rect x="181" y="204" width="20" height="3" rx="1.5" fill="#D1DDD4"/>
+              <path d="M112 218h151" stroke="#8BB7A5" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+              <path d="M186 87V67m-32 26-11-16m75 16 11-16" stroke="#82B5A0" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="186" cy="62" r="5" fill="#D6E99A"/>
+              <circle cx="140" cy="75" r="4" fill="#8CC6B3"/>
+              <circle cx="232" cy="75" r="4" fill="#8CC6B3"/>
+              <path d="m92 117 4-8 4 8 8 4-8 4-4 8-4-8-8-4 8-4Z" fill="#D4E89A" fill-opacity=".85"/>
+              <circle cx="278" cy="142" r="7" fill="#E4F0E8"/>
+              <circle cx="94" cy="158" r="5" fill="#E4F0E8"/>
+            </svg>
+
+            <div class="scene-card scene-card-top">
+              <span class="scene-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 17.5 9 12l3.5 3.5L20 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M15.5 7H20v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span><strong>Margin protected</strong><small>Approval received</small></span>
+            </div>
+
+            <div class="scene-card scene-card-bottom">
+              <span class="scene-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3 19 6v5.2c0 4.2-2.8 7.6-7 9.5-4.2-1.9-7-5.3-7-9.5V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                  <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span><strong>Scope is clear</strong><small>Good work, healthy margins</small></span>
+            </div>
+          </div>
+        </div>
+        <span class="story-label">Protect the work. Keep the trust.</span>
+        <h1 class="story-title">Good work deserves a healthy margin.</h1>
+        <p class="story-copy">Catch scope drift early, make the next step clear, and keep client conversations kind.</p>
+      </div>
+
+      <div class="story-footer"><span class="footer-dot"></span>Clear scope. Confident delivery.</div>
+    </section>
+
+    <section class="form-panel" aria-labelledby="form-title">
+      <div class="form-inner">
+        <a class="story-brand mobile-brand" href="{{ url_for('login') }}" aria-label="ScopeGuard home">
+          <img class="brand-logo" src="{{ url_for('static', filename='images/scopeguard-logo.png') }}" alt="ScopeGuard">
+        </a>
+
+        <p class="eyebrow">{{ 'YOUR WORKSPACE STARTS HERE' if mode == 'register' else 'WELCOME BACK' }}</p>
+        <h2 class="form-title" id="form-title">{{ 'Create your account.' if mode == 'register' else 'Sign in to ScopeGuard.' }}</h2>
+        <p class="form-subtitle">{{ 'Set up your agency workspace and keep your delivery margin in view.' if mode == 'register' else 'Agency and client accounts can both sign in here with their assigned email and password.' }}</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="flash-list" role="status">
+            {% for category, message in messages %}
+              <div class="flash {{ 'flash-success' if category == 'success' else '' }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+
+        {% if mode == 'login' %}
+        <form action="{{ url_for('demo_login') }}" method="post" class="demo-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          <button class="demo-button" type="submit"><span class="demo-sparkle" aria-hidden="true"></span> Try the live demo</button>
+        </form>
+        <div class="divider">or use your account</div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+          <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+          {% if mode == 'login' and agency_id %}<input type="hidden" name="agency_id" value="{{ agency_id }}">{% endif %}
+          <label class="field-label">Email
+            <span class="field-wrap">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/>
+                <path d="m5 7 7 5.5L19 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <input class="field" required type="email" name="email" autocomplete="email" value="{{ request.form.get('email','') }}" placeholder="you@agency.com">
+            </span>
+          </label>
+          <label class="field-label">Password
+            <span class="field-wrap">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4.5" y="10" width="15" height="11" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              <input class="field" required type="password" name="password" minlength="{{ 8 if mode == 'register' else 1 }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" placeholder="{{ 'At least 8 characters' if mode == 'register' else 'Enter your password' }}">
+            </span>
+          </label>
+          <button class="submit-button" type="submit">{{ 'Create agency account' if mode == 'register' else 'Sign in' }}</button>
+        </form>
+
+        <p class="account-switch">
+          {{ 'Already have an account?' if mode == 'register' else 'Don’t have an account?' }}
+          <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ 'Sign in' if mode == 'register' else 'Create account' }}</a>
+        </p>
+        <p class="form-note">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 19 6v5.2c0 4.2-2.8 7.6-7 9.5-4.2-1.9-7-5.3-7-9.5V6l7-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Your contract scope stays yours. Your margins stay visible.
+        </p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
