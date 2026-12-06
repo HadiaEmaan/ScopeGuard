@@ -10,7 +10,7 @@ Use the **One-Click Demo Agency Login** button on `/login`, or sign in manually 
 | :--- | :--- | :--- | :--- |
 | **Agency Admin** | `demo@scopeguard.app` | `demo1234` | Pre-seeded project, scope clauses, goodwill buffer, analyzer & reply drafts |
 | **Client Portal** | `client@northstar.studio` | `client1234` | Client portal to submit requests/voice notes and Approve, Swap, or Defer |
-| **Platform Super-Admin** | `scopeguard@gmail.com` | `ScopeGuard@2026` | Create via local CLI command below before signing in on `/login` |
+| **Platform Super-Admin** | `scopeguard@gmail.com` | `SuperAdmin123!` | Shared judging access; change before production |
 
 ## Run locally
 

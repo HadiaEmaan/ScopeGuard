@@ -354,6 +354,40 @@
 
     .demo-form { margin-top: 25px; }
 
+    .demo-accounts {
+      margin-top: 15px;
+      padding: 13px 15px;
+      border: 1px solid rgba(206, 239, 145, .2);
+      border-radius: 15px;
+      background: rgba(7, 31, 26, .3);
+    }
+
+    .demo-accounts h3 {
+      margin: 0;
+      color: #e4f4c6;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .demo-account-list { display: grid; gap: 9px; margin-top: 10px; }
+
+    .demo-account {
+      display: grid;
+      grid-template-columns: 102px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      color: rgba(240, 248, 242, .72);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    .demo-account-role { color: rgba(240, 248, 242, .9); font-weight: 700; }
+    .demo-account-details { min-width: 0; overflow-wrap: anywhere; }
+    .demo-account-details code { color: #e4f4c6; font: inherit; font-weight: 700; }
+    .demo-account-warning { margin: 10px 0 0; color: rgba(240, 248, 242, .48); font-size: 9px; line-height: 1.5; }
+
     .demo-button {
       display: flex;
       width: 100%;
@@ -667,6 +701,24 @@
           <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
           <button class="demo-button" type="submit"><span class="demo-sparkle" aria-hidden="true"></span> Try the live demo</button>
         </form>
+        <section class="demo-accounts" aria-label="Judge demo account credentials">
+          <h3>Judge demo accounts</h3>
+          <div class="demo-account-list">
+            <div class="demo-account">
+              <span class="demo-account-role">Platform super-admin</span>
+              <span class="demo-account-details">Email: scopeguard@gmail.com<br>Password: <code>SuperAdmin123!</code></span>
+            </div>
+            <div class="demo-account">
+              <span class="demo-account-role">Agency admin</span>
+              <span class="demo-account-details">Email: demo@scopeguard.app<br>Password: <code>demo1234</code></span>
+            </div>
+            <div class="demo-account">
+              <span class="demo-account-role">Client portal</span>
+              <span class="demo-account-details">Email: client@northstar.studio<br>Password: <code>client1234</code></span>
+            </div>
+          </div>
+          <p class="demo-account-warning">Shared demo access for judging only. Change these passwords before public production use.</p>
+        </section>
         <div class="divider">or use your account</div>
         {% endif %}
 

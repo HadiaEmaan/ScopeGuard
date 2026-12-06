@@ -14,10 +14,7 @@ python app.py
 
 Open [http://127.0.0.1:5000](http://127.0.0.1:5000). The app creates `scopeguard.db` on first run.
 
-Use **One-Click Demo Agency Login** on the login screen. Demo credentials, also useful for manual login:
-
-- Email: `demo@scopeguard.app`
-- Password: `demo1234`
+The login screen lists the judging accounts and their credentials. These shared demo passwords are intentionally public for the hackathon; change them before production deployment.
 
 The demo account is seeded with a realistic project, scope clauses, goodwill allowance, and example requests. Register to create a separate account.
 
@@ -29,12 +26,7 @@ From the project directory, create the platform owner using the local Flask CLI:
 python -m flask --app app create-super-admin scopeguard@gmail.com
 ```
 
-The command prompts securely for a password (minimum 12 characters). It creates the account or promotes and resets the password of an existing account. Sign in through the regular `/login` page; super-admin access is granted only by this local operator command, not by registering a matching email. The platform overview can then create agency admin accounts and view platform-wide client, project, scope-change, protected-revenue, and at-risk totals.
-
-The seeded demo project also has a separate client portal login:
-
-- Email: `client@northstar.studio`
-- Password: `client1234`
+The judging super-admin uses `scopeguard@gmail.com` with password `SuperAdmin123!`. The login screen displays this demo credential. The CLI command prompts securely for a password (minimum 12 characters) and can create the account or promote and reset an existing account. Super-admin access is granted only by this operator command, not by registering a matching email. Replace the shared judging password before production deployment.
 
 Agency and client accounts use the same `/login` page. Open a project workspace to copy its client sign-in link; the link scopes sign-in to that agency’s client accounts. Client passwords are hashed and cannot be viewed again after creation.
 
