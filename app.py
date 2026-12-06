@@ -4,6 +4,7 @@ import os
 import re
 import secrets
 import sqlite3
+import tempfile
 import urllib.error
 import urllib.request
 import uuid
@@ -21,9 +22,21 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 
 ROOT = Path(__file__).resolve().parent
-UPLOAD_FOLDER = ROOT / "uploads" / "audio"
 load_dotenv(ROOT / ".env")
-DATABASE = os.environ.get("DATABASE_PATH", str(ROOT / "scopeguard.db"))
+VERCEL_RUNTIME = os.environ.get("VERCEL") == "1" or bool(os.environ.get("VERCEL_ENV"))
+
+
+def runtime_path(env_name, local_default):
+    configured = os.environ.get(env_name)
+    if not VERCEL_RUNTIME:
+        return Path(configured) if configured else local_default
+    if configured and Path(configured).is_absolute():
+        return Path(configured)
+    return Path(tempfile.gettempdir()) / (configured or local_default.name)
+
+
+DATABASE = str(runtime_path("DATABASE_PATH", ROOT / "scopeguard.db"))
+UPLOAD_FOLDER = runtime_path("UPLOAD_FOLDER", ROOT / "uploads" / "audio")
 app = Flask(__name__)
 app.config.update(
     SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
@@ -93,6 +106,8 @@ CREATE TABLE IF NOT EXISTS portal_messages (
 
 DEMO_EMAIL = "demo@scopeguard.app"
 DEMO_PASSWORD = "demo1234"
+DEMO_SUPER_ADMIN_EMAIL = "scopeguard@gmail.com"
+DEMO_SUPER_ADMIN_PASSWORD = "SuperAdmin123!"
 
 
 def utcnow():
@@ -218,6 +233,23 @@ def seed_demo_portal(db):
     db.commit()
 
 
+def seed_demo_super_admin(db):
+    account = db.execute(
+        "SELECT id FROM users WHERE email=?", (DEMO_SUPER_ADMIN_EMAIL,)
+    ).fetchone()
+    if account is None:
+        db.execute(
+            """INSERT INTO users(email,password_hash,created_at,is_super_admin)
+            VALUES (?,?,?,1)""",
+            (
+                DEMO_SUPER_ADMIN_EMAIL,
+                generate_password_hash(DEMO_SUPER_ADMIN_PASSWORD),
+                utcnow(),
+            ),
+        )
+        db.commit()
+
+
 def init_db():
     db = get_db()
     db.executescript(SCHEMA)
@@ -236,6 +268,7 @@ def init_db():
         db.execute("ALTER TABLE requests ADD COLUMN audio_filename TEXT")
     db.commit()
     seed_demo(db)
+    seed_demo_super_admin(db)
     seed_demo_portal(db)
 
 
